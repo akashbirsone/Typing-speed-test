@@ -1,0 +1,74 @@
+ /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+
+        /* Typing Logic Styles */
+        #typing-text span {
+            position: relative;
+            border-bottom: 2px solid transparent;
+            transition: all 0.1s ease;
+        }
+        
+        #typing-text span.correct {
+            color: #22c55e;
+        }
+        .dark #typing-text span.correct {
+            color: #4ade80;
+        }
+
+        #typing-text span.incorrect {
+            color: #ef4444;
+            background-color: rgba(239, 68, 68, 0.1);
+            border-bottom: 2px solid #ef4444;
+        }
+        .dark #typing-text span.incorrect {
+            color: #f87171;
+            background-color: rgba(248, 113, 113, 0.1);
+        }
+
+        #typing-text span.active {
+            color: #0ea5e9;
+            background-color: rgba(14, 165, 233, 0.1);
+        }
+        #typing-text span.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 2px;
+            width: 100%;
+            background-color: #0ea5e9;
+            animation: blink 1s infinite;
+        }
+
+        /* Keyboard Key Styles */
+        .key {
+            transition: all 0.1s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+        }
+        .key:active, .key.pressed {
+            transform: translateY(4px);
+            box-shadow: none;
+            background-color: #0ea5e9;
+            color: white;
+            border-color: #0ea5e9;
+        }
+        .dark .key {
+            box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+        }
+        
+        /* Devanagari specific line-height adjustments */
+        .lang-hi, .lang-mr {
+            line-height: 2.5 !important;
+        }

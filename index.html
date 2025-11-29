@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProType | Multilingual Speed Test</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&family=Inter:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
+                        mono: ['Roboto Mono', 'Noto Sans Devanagari', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                        }
+                    },
+                    animation: {
+                        'blink': 'blink 1s infinite',
+                    },
+                    keyframes: {
+                        blink: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.5' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col font-sans">
+
+    <!-- Navbar -->
+    <nav class="w-full px-6 py-4 flex justify-between items-center max-w-6xl mx-auto">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-keyboard text-brand-500 text-2xl"></i>
+            <h1 class="text-2xl font-extrabold tracking-tight">Pro<span class="text-brand-500">Type</span></h1>
+        </div>
+        <div class="flex gap-4 items-center">
+            <!-- Language Selector -->
+            <div class="relative group">
+                <select id="language-select" class="appearance-none bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 py-1.5 pl-3 pr-8 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi (हिंदी)</option>
+                    <option value="mr">Marathi (मराठी)</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                </div>
+            </div>
+
+            <button id="theme-toggle" class="p-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors">
+                <i class="fa-solid fa-moon dark:hidden"></i>
+                <i class="fa-solid fa-sun hidden dark:inline text-yellow-400"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex flex-col items-center justify-center px-4 w-full max-w-5xl mx-auto space-y-8 mb-10">
+
+        <!-- Controls & Timer Selection -->
+        <div class="bg-white dark:bg-slate-800 p-2 rounded-full shadow-sm flex gap-2 text-sm font-medium border border-slate-200 dark:border-slate-700 flex-wrap justify-center">
+            <button class="time-btn px-4 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" data-time="15">15s</button>
+            <button class="time-btn px-4 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors bg-brand-500 text-white" data-time="30">30s</button>
+            <button class="time-btn px-4 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" data-time="60">60s</button>
+            <button class="time-btn px-4 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" data-time="120">120s</button>
+        </div>
+
+        <!-- Live Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 w-full text-center">
+            <div class="stat-card p-4 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-100 dark:border-slate-700">
+                <p class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-bold">Time</p>
+                <p class="text-3xl font-mono font-bold text-brand-500" id="time-left">30</p>
+            </div>
+            <div class="stat-card p-4 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-100 dark:border-slate-700">
+                <p class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-bold">WPM</p>
+                <p class="text-3xl font-mono font-bold" id="wpm-display">0</p>
+            </div>
+            <div class="stat-card p-4 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-100 dark:border-slate-700">
+                <p class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-bold">Accuracy</p>
+                <p class="text-3xl font-mono font-bold" id="accuracy-display">100%</p>
+            </div>
+            <div class="stat-card p-4 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-100 dark:border-slate-700">
+                <p class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-bold">Mistakes</p>
+                <p class="text-3xl font-mono font-bold text-red-500" id="mistake-display">0</p>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-brand-500 transition-all duration-1000 ease-linear w-full"></div>
+        </div>
+
+        <!-- Typing Area -->
+        <div class="relative w-full group">
+            <!-- Hidden Input to capture keystrokes -->
+            <input type="text" id="input-field" class="absolute opacity-0 -z-10 w-full h-full" autocomplete="off">
+            
+            <!-- Focus Overlay -->
+            <div id="focus-overlay" class="absolute inset-0 bg-slate-900/10 dark:bg-black/20 backdrop-blur-[1px] z-20 flex items-center justify-center rounded-2xl cursor-pointer opacity-0 pointer-events-none transition-opacity">
+                <div class="bg-white dark:bg-slate-800 px-6 py-3 rounded-lg shadow-lg flex items-center gap-3">
+                    <i class="fa-solid fa-mouse-pointer text-brand-500"></i>
+                    <span class="font-medium">Click to Focus</span>
+                </div>
+            </div>
+
+            <!-- Text Display -->
+            <div id="wrapper-box" class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-lg border-2 border-slate-100 dark:border-slate-700 min-h-[180px] max-h-[300px] overflow-y-auto cursor-text transition-colors" onclick="focusInput()">
+                <div id="typing-text" class="font-mono text-xl md:text-2xl leading-relaxed select-none text-slate-400 dark:text-slate-500 break-words">
+                    <!-- Text injected via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Reset Button -->
+        <button onclick="resetGame()" class="flex items-center gap-2 px-6 py-2.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded-lg font-medium transition-colors text-slate-700 dark:text-slate-200">
+            <i class="fa-solid fa-rotate-right"></i> Restart Test
+        </button>
+
+        <!-- Virtual Keyboard (English Only) -->
+        <div id="virtual-keyboard" class="hidden md:block w-full max-w-3xl mt-8 select-none transition-opacity duration-300">
+            <div class="flex flex-col gap-2 bg-slate-200 dark:bg-slate-800 p-4 rounded-xl shadow-inner">
+                <!-- Row 1 -->
+                <div class="flex justify-center gap-1.5">
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="q">Q</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="w">W</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="e">E</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="r">R</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="t">T</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="y">Y</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="u">U</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="i">I</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="o">O</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="p">P</div>
+                </div>
+                <!-- Row 2 -->
+                <div class="flex justify-center gap-1.5 ml-4">
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="a">A</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="s">S</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="d">D</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="f">F</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="g">G</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="h">H</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="j">J</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="k">K</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="l">L</div>
+                </div>
+                <!-- Row 3 -->
+                <div class="flex justify-center gap-1.5">
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="z">Z</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="x">X</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="c">C</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="v">V</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="b">B</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="n">N</div>
+                    <div class="key w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key="m">M</div>
+                </div>
+                <!-- Space -->
+                <div class="flex justify-center mt-1">
+                    <div class="key w-64 h-10 flex items-center justify-center bg-white dark:bg-slate-700 rounded border-b-4 border-slate-300 dark:border-slate-900 font-bold text-sm" data-key=" ">SPACE</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div class="w-full max-w-2xl mt-8">
+            <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-slate-400"></i> Recent History
+            </h3>
+            <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                        <tr>
+                            <th class="px-6 py-3 font-semibold">Date</th>
+                            <th class="px-6 py-3 font-semibold">Lang</th>
+                            <th class="px-6 py-3 font-semibold">WPM</th>
+                            <th class="px-6 py-3 font-semibold">Accuracy</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body" class="bg-white dark:bg-slate-800/50 divide-y divide-slate-100 dark:divide-slate-700">
+                        <tr><td colspan="4" class="px-6 py-4 text-center text-slate-500">No tests taken yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-6 text-center text-slate-400 text-sm">
+        <p>&copy; 2023 ProType. Press <span class="bg-slate-200 dark:bg-slate-700 px-1 rounded text-xs border border-slate-300 dark:border-slate-600">Tab</span> to reset.</p>
+    </footer>
+
+    <!-- Result Modal (Hidden by default) -->
+    <div id="result-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4 transform scale-95 transition-transform duration-300" id="result-content">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-brand-50 dark:bg-slate-700 mb-4">
+                    <i class="fa-solid fa-trophy text-brand-500 text-3xl"></i>
+                </div>
+                <h2 class="text-3xl font-extrabold text-slate-800 dark:text-white mb-1">Result</h2>
+                <p class="text-slate-500 dark:text-slate-400">Great effort!</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-xl text-center">
+                    <p class="text-xs text-slate-500 uppercase font-bold">WPM</p>
+                    <p class="text-3xl font-bold text-brand-500" id="modal-wpm">0</p>
+                </div>
+                <div class="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-xl text-center">
+                    <p class="text-xs text-slate-500 uppercase font-bold">Accuracy</p>
+                    <p class="text-3xl font-bold text-slate-700 dark:text-slate-200" id="modal-acc">0%</p>
+                </div>
+                <div class="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-xl text-center">
+                    <p class="text-xs text-slate-500 uppercase font-bold">CPM</p>
+                    <p class="text-xl font-bold text-slate-700 dark:text-slate-200" id="modal-cpm">0</p>
+                </div>
+                <div class="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-xl text-center">
+                    <p class="text-xs text-slate-500 uppercase font-bold">Mistakes</p>
+                    <p class="text-xl font-bold text-red-500" id="modal-mistakes">0</p>
+                </div>
+            </div>
+
+            <button onclick="closeModalAndReset()" class="w-full py-3 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-bold text-lg shadow-lg shadow-brand-500/30 transition-all hover:scale-[1.02]">
+                Try Again
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+     <script src="script.js"></script>
+</body>
+</html>
